@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoliNavi - ロリータデビュー・ナビゲーション</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Serif JP & Montserrat) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            pink: '#f5d6eb',      /* ドーリーな薄ピンク */
+                            darkpink: '#d488b1',  /* 深みのあるピンク */
+                            dark: '#1e1b24',      /* 地雷・ゴシック寄りの黒 */
+                            accent: '#8b5e83',    /* くすみパープル */
+                            gold: '#d4af37'       /* クラシカルなゴールド */
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', 'serif'],
+                        sans: ['Montserrat', '"Hiragino Kaku Gothic ProN"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Montserrat', "Hiragino Kaku Gothic ProN", sans-serif;
+            background-color: #121016;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        /* スクロールバーのカスタマイズ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1b24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d488b1;
+            border-radius: 4px;
+        }
+        /* 薔薇やレースのクラシカル背景装飾用のパターンスタイル */
+        .lace-pattern {
+            background-image: radial-gradient(#d488b1 1px, transparent 1px), radial-gradient(#d488b1 1px, #121016 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            opacity: 0.05;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between">
+    <!-- 背景レースパターン -->
+    <div class="absolute inset-0 lace-pattern pointer-events-none z-0"></div>
+
+    <script>
+        // ロリータブランドのマスターデータ
+        const BRANDS_DATA = [
+            {
+                id: 'baby',
+                name: 'BABY, THE STARS SHINE BRIGHT',
+                jpName: 'ベイビー・ザ・スターズ・シャイン・ブライト',
+                styles: ['sweet', 'classical'],
+                regions: ['tokyo', 'osaka', 'nagoya', 'fukuoka', 'other_regions'],
+                priceRange: 'high',
+                averagePrice: '約45,000円〜75,000円 (フルセット)',
+                tagline: 'お姫様になれる、永遠の憧れ王道ブランド',
+                description: '映画「下妻物語」でも有名な、ロリータ界の代表格。レースやリボンをふんだんにあしらった、夢のように甘くて気品あふれるドールドレスを展開しています。クラシカルラインや上品なお姉様系スタイルも豊富です。',
+                entryTip: 'JSK(ジャンパースカート)は高額ですが、ブランドの象徴である「お袖留め（約4,500円〜）」や「うさくみゃちゃん小物」「カチューシャ」を、普段の量産型のお洋服に合わせるだけでもガラリと雰囲気が変わっておすすめです！',
+                stores: '東京（原宿・新宿）、大阪（心斎橋）、名古屋、福岡、仙台、他全国、公式オンラインショップ',
+                shopUrl: 'https://baby-aatp.jp/',
+                imageColor: 'from-[#fce7f3] to-[#f472b6]'
+            },
+            {
+                id: 'ap',
+                name: 'Angelic Pretty',
+                jpName: 'アンジェリック プリティ',
+                styles: ['sweet'],
+                regions: ['tokyo', 'osaka', 'nagoya', 'fukuoka', 'other_regions'],
+                priceRange: 'high',
+                averagePrice: '約45,000円〜70,000円 (フルセット)',
+                tagline: 'おもちゃ箱をひっくり返したようなポップ＆スイート',
+                description: 'いちご、猫、パフェ、メリーゴーランドなど、女の子の「大好き」を詰め込んだオリジナルプリントが特徴的。パステルカラーを中心とした、とびきりデコラティブで甘いお姫様になれるブランドです。',
+                entryTip: 'ソックス（約3,500円〜）や、パステルカラーのハートバッグ、大ぶりなヘアクリップは量産型ファッションとも相性抜群！少しずつ小物を揃えていくのもロリータデビューの醍醐味です。',
+                stores: '東京（原宿・新宿）、大阪（梅田）、名古屋、福岡、仙台、宇都宮、公式オンラインショップ',
+                shopUrl: 'https://angelicpretty.com/',
+                imageColor: 'from-[#fbcfe8] to-[#ec4899]'
+            },
+            {
+                id: 'aatp',
+                name: 'ALICE and the PIRATES',
+                jpName: 'アリス・アンド・ザ・パイレーツ',
+                styles: ['gothic', 'punk_jirai'],
+                regions: ['tokyo', 'osaka', 'nagoya', 'fukuoka', 'other_regions'],
+                priceRange: 'high',
+                averagePrice: '約45,000円〜80,000円 (フルセット)',
+                tagline: '海賊船を夢見るアリスのような、美しくダークな世界観',
+                description: 'BABY, THE STARS SHINE BRIGHTの姉妹ブランド。ダークでファンタジーな「ゴスロリ」スタイルや、皇子（男装）スタイル、ロック・パンク要素のあるアイテムを展開。クールで退廃的な、お人形のような美しさを追求できます。',
+                entryTip: 'ブラウス（約15,000円〜）やチョーカー、コルセットは地雷系ファッションの「究極の上位互換」としてそのまま使えます。退廃的でリッチなレースをぜひ体験してください。',
+                stores: '東京（原宿・新宿）、大阪（心斎橋）、名古屋、福岡、仙台、他全国、公式オンラインショップ',
+                shopUrl: 'https://baby-aatp.jp/category/brand/alice-and-the-pirates/',
+                imageColor: 'from-[#6b21a8] to-[#1e1b24]'
+            },
+            {
+                id: 'inno',
+                name: 'Innocent World',
+                jpName: 'イノセントワールド',
+                styles: ['classical'],
+                regions: ['tokyo', 'osaka', 'other_regions'],
+                priceRange: 'mid',
+                averagePrice: '約35,000円〜55,000円 (フルセット)',
+                tagline: 'ヨーロッパの童話から抜け出たような、上品で可憐なお嬢様スタイル',
+                description: 'クラシカルロリータ（クラロリ）の代表格。上品な丈感、クラシカルなトーン（生成り、ブラウン、ボルドーなど）、丁寧な縫製が特徴。日常使いしやすく、上品さを究めたい初心者の方に最もおすすめのブランドです。',
+                entryTip: 'カチューシャ（約4,000円〜）や、丸襟の清楚なブラウス（約12,000円〜）は、普段使いのお洋服を「クラシカル風」に格上げするのに便利。控えめなパニエと合わせるだけで着られます！',
+                stores: '東京、大阪（サロン制実店舗・完全予約制）、公式オンラインショップでの購入可能',
+                shopUrl: 'https://innocent-w.jp/',
+                imageColor: 'from-[#78350f] to-[#b45309]'
+            },
+            {
+                id: 'pierrot',
+                name: 'ATELIER-PIERROT',
+                jpName: 'アトリエ ピエロ',
+                styles: ['gothic', 'punk_jirai'],
+                regions: ['tokyo', 'osaka'],
+                priceRange: 'mid',
+                averagePrice: '約30,000円〜50,000円 (フルセット)',
+                tagline: '華麗でドラマチックなゴシック＆コルセットドレス',
+                description: '砂時計のような美しいウエストラインを作る「コルセットドレス」が代名詞。黒や深紅のクラシックゴシックをベースに、ミステリアスな装いを提案。ラフォーレ原宿や心斎橋など量産・地雷系にも馴染み深いエリアに店舗があります。',
+                entryTip: 'こちらのオリジナルコルセット（約15,000円〜）や、ボリュームのあるクリノリンは、お持ちの地雷系ブラックワンピースにプラスするだけで一気に本格的なゴシックロリータに生まれ変わります！',
+                stores: '東京（原宿）、大阪（心斎橋）、公式オンラインショップ',
+                shopUrl: 'https://atelier-pierrot.shop-pro.jp/',
+                imageColor: 'from-[#111827] to-[#4c1d95]'
+            },
+            {
+                id: 'meta',
+                name: 'Metamorphose temps de fille',
+                jpName: 'メタモルフォーゼ タンドゥフィーユ',
+                styles: ['sweet', 'wa_qi'],
+                regions: ['tokyo', 'osaka', 'nagoya', 'other_regions'],
+                priceRange: 'mid',
+                averagePrice: '約38,000円〜60,000円 (フルセット)',
+                tagline: '自分の枠を超えて変化する、遊び心いっぱいのロリータ',
+                description: '「変身、変化」を意味する名の通り、様々な系統にチャレンジできるブランド。王道の甘ロリ、そして特に人気なのが「和ロリ（和風ロリータ）」。着物のテイストとロリータの可愛さをドッキングさせた唯一無二の装いを楽しめます。シャーリングゴム仕様が多く、サイズ感も優しく初心者向き！',
+                entryTip: 'お袖留めやオリジナルのハイソックス（約3,000円〜）は非常に個性的。サイズ展開が豊富で着やすいため、初心者でも着心地に戸惑うことなく、安心してフルセットデビューができます。',
+                stores: '東京（原宿）、大阪（心斎橋）、名古屋、京都、公式オンラインショップ',
+                shopUrl: 'https://metamorphose.gr.jp/',
+                imageColor: 'from-[#991b1b] to-[#1e1b24]'
+            },
+            {
+                id: 'hoshibako',
+                name: 'HoshibakoWorks',
+                jpName: 'ホシバコワークス',
+                styles: ['classical', 'gothic', 'wa_qi'],
+                regions: ['tokyo', 'online'],
+                priceRange: 'low',
+                averagePrice: '約25,000円〜45,000円 (フルセット)',
+                tagline: 'ドーリーでノスタルジックな、新世代のプチプラロリータ',
+                description: '近年絶大な人気を誇る、新進気鋭のインディーズロリータブランド。中国ロリータやデザイナーズトイのような独特のお人形感がありつつ、国内有名ブランドに比べてお買い求めやすい価格帯が最大の魅力。ラフォーレ原宿に実店舗があり、お買い物のハードルが非常に低いです。',
+                entryTip: 'セットアップやワンピースが2万円台から手に入ります。レース使いやシルエットのクオリティも極めて高く、低予算で「全身完璧なドールスタイル」を揃えたい人に一番おすすめです！',
+                stores: '東京（原宿）、公式オンラインショップ（全国発送可）',
+                shopUrl: 'https://hoshibako.thebase.in/',
+                imageColor: 'from-[#0d9488] to-[#111827]'
+            },
+            {
+                id: 'toalice',
+                name: 'To Alice',
+                jpName: 'トゥアリス',
+                styles: ['sweet', 'punk_jirai', 'wa_qi'],
+                regions: ['tokyo', 'online'],
+                priceRange: 'low',
+                averagePrice: '約18,000円〜30,000円 (フルセット)',
+                tagline: 'カジュアル＆サブカルチャーMIXの元祖プチプラロリータ',
+                description: '量産型や地雷系、ゆめかわいい系統の女子にとって大本命のプチプラロリータブランド。アニメ調のデザインや、セーラー襟、チャイナ服（華ロリ）アレンジなど、サブカルとの親和性が抜群。日常着にブレンドしやすいカジュアルさも魅力。',
+                entryTip: 'ワンピース単体なら12,000円前後〜。量産型のお洋服を買うのとほぼ同じ価格感覚で挑戦できるので、まずロリータのシルエットを体験してみたい方へのエントリーモデルに最適です。',
+                stores: '東京（原宿）、公式オンライン通販',
+                shopUrl: 'https://www.toalice.co.jp/',
+                imageColor: 'from-[#ec4899] to-[#818cf8]'
+            }
+        ];
+
+        // ユーザーの状態管理
+        let appState = {
+            selectedStyles: [], // 選択された系統 ('sweet', 'classical', 'gothic', 'punk_jirai', 'wa_qi')
+            selectedRegion: '', // 地方絞り込み
+            selectedPrice: '',  // 予算絞り込み
+            savedBrands: []     // お気に入り保存したブランドID
+        };
+
+        // ローカルストレージからお気に入りを復元
+        function loadSavedBrands() {
+            try {
+                const saved = localStorage.getItem('lolinavi_favorites');
+                if (saved) {
+                    appState.savedBrands = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Failed to load favorites", e);
+            }
+        }
+
+        // お気に入りのトグル
+        function toggleFavorite(brandId, event) {
+            if (event) event.stopPropagation();
+            const index = appState.savedBrands.indexOf(brandId);
+            if (index > -1) {
+                appState.savedBrands.splice(index, 1);
+            } else {
+                appState.savedBrands.push(brandId);
+            }
+            try {
+                localStorage.setItem('lolinavi_favorites', JSON.stringify(appState.savedBrands));
+            } catch (e) {
+                console.error("Failed to save favorites", e);
+            }
+            renderSavedCount();
+            // 結果画面やお気に入りモーダルがあれば再描画
+            renderResults();
+            renderFavoriteModal();
+        }
+    </script>
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-50 bg-[#1e1b24]/90 backdrop-blur-md border-b border-brand-darkpink/30 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="resetApp()">
+                <!-- 可愛いリボンロゴ（SVG） -->
+                <svg class="w-8 h-8 text-brand-darkpink fill-current animate-pulse" viewBox="0 0 512 512">
+                    <path d="M448 239.11l-24.36-12.18A95.55 95.55 0 00384 160H128a95.55 95.55 0 00-39.64 66.93L64 239.11V256a16 16 0 0016 16h352a16 16 0 0016-16zm-192 48.89c-53 0-96 43-96 96a32 32 0 0032 32h128a32 32 0 0032-32c0-53-43-96-96-96zM128 128h256a32 32 0 0032-32V64a32 32 0 00-32-32H128a32 32 0 00-32 32v32a32 32 0 0032 32z"/>
+                </svg>
+                <div class="leading-none">
+                    <h1 class="font-serif text-xl md:text-2xl font-bold tracking-wider text-brand-pink">LoliNavi</h1>
+                    <span class="text-[10px] md:text-xs text-brand-darkpink font-sans">ロリータデビュー・ナビ</span>
+                </div>
+            </div>
+            
+            <!-- お気に入りボタン -->
+            <button onclick="openFavoriteModal()" class="relative bg-brand-dark/80 hover:bg-brand-darkpink hover:text-brand-dark transition-all duration-300 border border-brand-darkpink/60 px-4 py-2 rounded-full text-brand-pink flex items-center gap-2 text-sm shadow-md">
+                <i class="fa-solid fa-heart animate-bounce"></i>
+                <span class="hidden md:inline font-sans font-semibold">気になるブランド</span>
+                <span id="fav-count" class="bg-brand-dark text-brand-pink text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8">
+        
+        <!-- ヒーロー解説エリア -->
+        <div id="hero-section" class="text-center mb-12 animate-fade-in">
+            <span class="inline-block text-xs bg-brand-accent/30 text-brand-pink border border-brand-darkpink/40 px-3 py-1 rounded-full mb-4 font-sans tracking-widest uppercase">For Lolita Beginners</span>
+            <h2 class="font-serif text-2xl md:text-4xl font-bold text-brand-pink mb-4 leading-relaxed">
+                量産型・地雷系から、憧れのロリータへ。
+            </h2>
+            <p class="max-w-2xl mx-auto text-sm md:text-base text-gray-300 leading-relaxed font-sans px-2">
+                「いつかロリータを着てみたいけれど、何から調べたらいいか分からない...」<br>
+                そんなあなたの第一歩を応援します。好みのビジュアルと現実的な条件から、あなたにぴったりのブランドを探し出しましょう。
+            </p>
+        </div>
+
+        <!-- 診断・ナビ全体のラッパー -->
+        <div class="bg-brand-dark/90 rounded-2xl border border-brand-darkpink/20 p-6 md:p-8 shadow-2xl relative overflow-hidden backdrop-blur-md">
+            
+            <!-- ステップ表示ヘッダー -->
+            <div class="flex items-center justify-between mb-8 pb-4 border-b border-brand-darkpink/10 text-xs md:text-sm">
+                <div id="step-indicator-1" class="flex items-center gap-2 font-semibold text-brand-pink transition-all">
+                    <span class="w-6 h-6 rounded-full bg-brand-darkpink text-brand-dark flex items-center justify-center font-bold">1</span>
+                    <span>好きな系統（ビジュアル）</span>
+                </div>
+                <div class="w-8 md:w-16 h-[2px] bg-brand-darkpink/30"></div>
+                <div id="step-indicator-2" class="flex items-center gap-2 text-gray-500 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-brand-dark/80 border border-gray-600 flex items-center justify-center font-bold">2</span>
+                    <span>予算・地域条件</span>
+                </div>
+                <div class="w-8 md:w-16 h-[2px] bg-brand-darkpink/30"></div>
+                <div id="step-indicator-3" class="flex items-center gap-2 text-gray-500 transition-all">
+                    <span class="w-6 h-6 rounded-full bg-brand-dark/80 border border-gray-600 flex items-center justify-center font-bold">3</span>
+                    <span>マッチングブランド</span>
+                </div>
+            </div>
+
+            <!-- STEP 1: ビジュアル系統選択 -->
+            <div id="step-content-1" class="space-y-6">
+                <div class="text-center md:text-left">
+                    <h3 class="font-serif text-lg md:text-xl text-brand-pink font-semibold">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2 text-brand-darkpink"></i>どのコーディネートに心がときめきますか？
+                    </h3>
+                    <p class="text-xs md:text-sm text-gray-400 mt-1">
+                        好みのビジュアルを何枚でも選んでください（複数選択可。後からいつでもリセット可能です）
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- 甘ロリ -->
+                    <div onclick="toggleStyle('sweet')" id="card-sweet" class="group relative cursor-pointer overflow-hidden rounded-xl border border-brand-darkpink/30 bg-brand-dark hover:border-brand-darkpink transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="h-32 bg-gradient-to-br from-[#fbcfe8] to-[#ec4899] flex items-center justify-center p-4 relative">
+                            <!-- SVG 甘ロリビジュアル表現 -->
+                            <svg class="w-16 h-16 text-white drop-shadow-lg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 24C12 16 16 12 32 12C48 12 52 16 52 24C52 36 44 44 32 44C20 44 12 36 12 24Z" fill="#ffb6c1" opacity="0.4"/>
+                                <path d="M32 44V56M32 56L24 52M32 56L40 52" stroke-linecap="round"/>
+                                <!-- いちご・リボンの意匠 -->
+                                <circle cx="24" cy="24" r="2" fill="white"/>
+                                <circle cx="40" cy="24" r="2" fill="white"/>
+                                <path d="M28 32Q32 35 36 32" stroke-linecap="round"/>
+                                <!-- フリル -->
+                                <path d="M10 24C12 26 14 26 16 24C18 26 20 26 22 24" stroke-linecap="round"/>
+                                <path d="M42 24C44 26 46 26 48 24C50 26 52 26 54 24" stroke-linecap="round"/>
+                            </svg>
+                            <span class="absolute top-2 right-2 text-white opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-heart"></i></span>
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-class-selected transition-opacity flex items-center justify-center" id="checked-sweet">
+                                <i class="fa-solid fa-circle-check text-white text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-serif text-brand-pink font-semibold">甘ロリ (Sweet)</h4>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">ピンクやお花、苺に囲まれた、とびきりキュートなお姫様スタイル。</p>
+                        </div>
+                    </div>
+
+                    <!-- クラロリ -->
+                    <div onclick="toggleStyle('classical')" id="card-classical" class="group relative cursor-pointer overflow-hidden rounded-xl border border-brand-darkpink/30 bg-brand-dark hover:border-brand-darkpink transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="h-32 bg-gradient-to-br from-[#d97706] to-[#78350f] flex items-center justify-center p-4 relative">
+                            <!-- SVG クラロリビジュアル表現 -->
+                            <svg class="w-16 h-16 text-white drop-shadow-lg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="18" y="16" width="28" height="32" rx="4" fill="#b45309" opacity="0.4"/>
+                                <circle cx="32" cy="28" r="6" stroke-dasharray="2,2"/>
+                                <path d="M32 10V16M32 48V54" stroke-linecap="round"/>
+                                <path d="M24 32H40" stroke-linecap="round"/>
+                            </svg>
+                            <span class="absolute top-2 right-2 text-white opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-heart"></i></span>
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-class-selected transition-opacity flex items-center justify-center" id="checked-classical">
+                                <i class="fa-solid fa-circle-check text-white text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-serif text-brand-pink font-semibold">クラロリ (Classical)</h4>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">生成りやブラウン、落ち着いたバラなど、気品あるお嬢様スタイル。</p>
+                        </div>
+                    </div>
+
+                    <!-- ゴスロリ -->
+                    <div onclick="toggleStyle('gothic')" id="card-gothic" class="group relative cursor-pointer overflow-hidden rounded-xl border border-brand-darkpink/30 bg-brand-dark hover:border-brand-darkpink transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="h-32 bg-gradient-to-br from-[#1e1b24] to-[#4c1d95] flex items-center justify-center p-4 relative">
+                            <!-- SVG ゴスロリビジュアル表現 -->
+                            <svg class="w-16 h-16 text-white drop-shadow-lg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M32 12V44M20 24H44" stroke-linecap="round"/>
+                                <path d="M32 44C24 44 14 38 14 26C14 14 22 16 32 16C42 16 50 14 50 26C50 38 40 44 32 44Z" fill="#2e1065" opacity="0.5"/>
+                            </svg>
+                            <span class="absolute top-2 right-2 text-white opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-heart"></i></span>
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-class-selected transition-opacity flex items-center justify-center" id="checked-gothic">
+                                <i class="fa-solid fa-circle-check text-white text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-serif text-brand-pink font-semibold">ゴスロリ (Gothic)</h4>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">黒や十字架、ミステリアスなダークファンタジー世界が漂うスタイル。</p>
+                        </div>
+                    </div>
+
+                    <!-- 地雷・パンク -->
+                    <div onclick="toggleStyle('punk_jirai')" id="card-punk_jirai" class="group relative cursor-pointer overflow-hidden rounded-xl border border-brand-darkpink/30 bg-brand-dark hover:border-brand-darkpink transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="h-32 bg-gradient-to-br from-[#111827] to-[#ec4899] flex items-center justify-center p-4 relative">
+                            <!-- SVG 地雷パンクビジュアル表現 -->
+                            <svg class="w-16 h-16 text-white drop-shadow-lg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="32" cy="32" r="14" fill="#111827" opacity="0.6"/>
+                                <path d="M32 10L32 20M32 44L32 54M10 32L20 32M44 32L54 32" stroke-linecap="round"/>
+                                <rect x="26" y="26" width="12" height="12" rx="2" stroke-dasharray="3,1"/>
+                            </svg>
+                            <span class="absolute top-2 right-2 text-white opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-heart"></i></span>
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-class-selected transition-opacity flex items-center justify-center" id="checked-punk_jirai">
+                                <i class="fa-solid fa-circle-check text-white text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-serif text-brand-pink font-semibold">地雷・パンク</h4>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">黒×ピンク、スタッズやハーネスなど辛口でドーリーなスタイル。</p>
+                        </div>
+                    </div>
+
+                    <!-- 和ロリ・華ロリ -->
+                    <div onclick="toggleStyle('wa_qi')" id="card-wa_qi" class="group relative cursor-pointer overflow-hidden rounded-xl border border-brand-darkpink/30 bg-brand-dark hover:border-brand-darkpink transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="h-32 bg-gradient-to-br from-[#dc2626] to-[#111827] flex items-center justify-center p-4 relative">
+                            <!-- SVG 和・華ロリビジュアル表現 -->
+                            <svg class="w-16 h-16 text-white drop-shadow-lg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 44C20 40 44 40 50 44V20C44 24 20 24 14 20V44Z" fill="#991b1b" opacity="0.5"/>
+                                <path d="M32 10C32 10 24 20 32 30C40 20 32 10 32 10Z"/>
+                            </svg>
+                            <span class="absolute top-2 right-2 text-white opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-heart"></i></span>
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-class-selected transition-opacity flex items-center justify-center" id="checked-wa_qi">
+                                <i class="fa-solid fa-circle-check text-white text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-serif text-brand-pink font-semibold">華・和ロリ (Qi/Wa)</h4>
+                            <p class="text-xs text-gray-400 mt-1 leading-relaxed">チャイナボタンや着物襟など、伝統様式を融合したドールスタイル。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 次へボタン -->
+                <div class="flex justify-center md:justify-end pt-4">
+                    <button onclick="goToStep(2)" id="btn-next-step" class="opacity-50 cursor-not-allowed bg-brand-darkpink hover:bg-brand-pink text-brand-dark font-semibold px-8 py-3 rounded-full transition-all duration-300 flex items-center gap-2 shadow-lg disabled:opacity-50" disabled>
+                        <span>条件の指定に進む</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: 条件絞り込み -->
+            <div id="step-content-2" class="hidden space-y-8 animate-fade-in">
+                <div class="text-center md:text-left">
+                    <h3 class="font-serif text-lg md:text-xl text-brand-pink font-semibold">
+                        <i class="fa-solid fa-sliders mr-2 text-brand-darkpink"></i>お買い物や予算の「現実的な条件」を教えてください
+                    </h3>
+                    <p class="text-xs md:text-sm text-gray-400 mt-1">
+                        実店舗に行きたい方や、まずは手に取りやすいブランドから始めたい方向けの安心絞り込み機能です。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 地域（店舗がある場所） -->
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-brand-pink border-b border-brand-darkpink/20 pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-brand-darkpink"></i>実店舗の場所（または通販のみ）
+                        </h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="tokyo" onchange="setRegion('tokyo')" class="accent-brand-darkpink">
+                                <span class="text-sm">東京（原宿・新宿）</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="osaka" onchange="setRegion('osaka')" class="accent-brand-darkpink">
+                                <span class="text-sm">大阪（心斎橋等）</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="nagoya" onchange="setRegion('nagoya')" class="accent-brand-darkpink">
+                                <span class="text-sm">名古屋</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="fukuoka" onchange="setRegion('fukuoka')" class="accent-brand-darkpink">
+                                <span class="text-sm">福岡</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="other_regions" onchange="setRegion('other_regions')" class="accent-brand-darkpink">
+                                <span class="text-sm">その他地方（取扱有）</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <input type="radio" name="region" value="online" onchange="setRegion('online')" class="accent-brand-darkpink" checked>
+                                <span class="text-sm">こだわらない/通販のみ</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 予算（フルセットの目安） -->
+                    <div class="space-y-4">
+                        <h4 class="font-semibold text-brand-pink border-b border-brand-darkpink/20 pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-wallet text-brand-darkpink"></i>予算感（全身フルセットで揃える場合の目安）
+                        </h4>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="price" value="low" onchange="setPrice('low')" class="accent-brand-darkpink">
+                                    <span class="text-sm font-semibold">プチプラから始めたい</span>
+                                </div>
+                                <span class="text-xs text-brand-darkpink">目安：約3万円以下</span>
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="price" value="mid" onchange="setPrice('mid')" class="accent-brand-darkpink">
+                                    <span class="text-sm font-semibold">平均的なブランド予算</span>
+                                </div>
+                                <span class="text-xs text-brand-darkpink">目安：約3万円〜5万円</span>
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="price" value="high" onchange="setPrice('high')" class="accent-brand-darkpink">
+                                    <span class="text-sm font-semibold">憧れの本格派・王道ブランド</span>
+                                </div>
+                                <span class="text-xs text-brand-darkpink">目安：5万円以上</span>
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-lg border border-gray-700 bg-brand-dark/40 cursor-pointer hover:border-brand-darkpink transition-all">
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="price" value="any" onchange="setPrice('any')" class="accent-brand-darkpink" checked>
+                                    <span class="text-sm font-semibold">予算はこだわらない</span>
+                                </div>
+                                <span class="text-xs text-gray-400">すべて表示</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ナビゲーションボタン -->
+                <div class="flex justify-between pt-6 border-t border-brand-darkpink/10">
+                    <button onclick="goToStep(1)" class="border border-brand-darkpink/50 text-brand-pink hover:bg-brand-darkpink hover:text-brand-dark font-semibold px-6 py-2.5 rounded-full transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>戻る</span>
+                    </button>
+                    <button onclick="calculateMatching()" class="bg-brand-darkpink hover:bg-brand-pink text-brand-dark font-semibold px-8 py-3 rounded-full transition-all flex items-center gap-2 shadow-lg">
+                        <span>診断する（ブランド一覧へ）</span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: マッチング結果 -->
+            <div id="step-content-3" class="hidden space-y-6 animate-fade-in">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 border-b border-brand-darkpink/10 pb-4">
+                    <div class="text-center md:text-left">
+                        <h3 class="font-serif text-xl md:text-2xl text-brand-pink font-semibold">
+                            <i class="fa-solid fa-ribbon mr-2 text-brand-darkpink"></i>あなたにお薦めのロリータブランド
+                        </h3>
+                        <p class="text-xs md:text-sm text-gray-400 mt-1" id="matching-status">
+                            あなたの好みにマッチしたブランドを見つけました。
+                        </p>
+                    </div>
+                    <!-- 条件の変更 -->
+                    <button onclick="goToStep(1)" class="bg-brand-dark border border-brand-darkpink/50 text-brand-pink hover:bg-brand-darkpink hover:text-brand-dark text-xs px-4 py-2 rounded-full transition-all">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> 条件を選び直す
+                    </button>
+                </div>
+
+                <!-- ブランド一覧コンテナ -->
+                <div id="brands-results-container" class="space-y-6">
+                    <!-- JSにて動的生成 -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 初心者お助けミニコラム (アコーディオン) -->
+        <div class="mt-12 bg-brand-dark/60 rounded-xl border border-brand-darkpink/10 p-6">
+            <h3 class="font-serif text-lg text-brand-pink mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-brand-darkpink"></i> 初心者さんのためのよくある質問 & 着回しテクニック
+            </h3>
+            
+            <div class="space-y-3">
+                <!-- Q1 -->
+                <div class="border border-gray-800 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('faq1')" class="w-full flex justify-between items-center p-4 bg-brand-dark/40 hover:bg-brand-dark/80 text-left text-sm font-semibold text-brand-pink transition-all">
+                        <span>Q. ロリータのお洋服を買うと、最初から写真みたいにスカートは膨らんでいるの？</span>
+                        <i id="faq1-icon" class="fa-solid fa-chevron-down text-brand-darkpink transition-transform"></i>
+                    </button>
+                    <div id="faq1" class="hidden p-4 bg-brand-dark/20 text-xs md:text-sm text-gray-300 leading-relaxed border-t border-gray-800">
+                        いいえ、ロリータ特有のあの美しいドーム状のふくらみは、お洋服の中に穿く<strong class="text-brand-darkpink">「パニエ」</strong>という下着で作られています。パニエがないと、お洋服本来のシルエットが出ません。初心者はまず、日常使いもしやすい「チュールパニエ」か、ガッツリ膨らむ「オーガンジーパニエ」を1枚用意しましょう。
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="border border-gray-800 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('faq2')" class="w-full flex justify-between items-center p-4 bg-brand-dark/40 hover:bg-brand-dark/80 text-left text-sm font-semibold text-brand-pink transition-all">
+                        <span>Q. 普段の「量産型・地雷系」のアイテムを活かすことはできますか？</span>
+                        <i id="faq2-icon" class="fa-solid fa-chevron-down text-brand-darkpink transition-transform"></i>
+                    </button>
+                    <div id="faq2" class="hidden p-4 bg-brand-dark/20 text-xs md:text-sm text-gray-300 leading-relaxed border-t border-gray-800">
+                        はい、十分に活かせます！特に量産型や地雷系で使っている<strong class="text-brand-darkpink">厚底シューズ、黒いレースのブラウス、ドーリーなヘアアクセサリー、リボン付きの靴下</strong>などは、ゴスロリや地雷・パンク系ロリータ、甘ロリのミックススタイルにそのまま応用できます。お洋服に一気に数万円を出すのが難しい場合、まずはブランドのヘアアクセやパニエを1つ買い、手持ちの量産型服に合わせるだけでも十分に世界観が広がります！
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="border border-gray-800 rounded-lg overflow-hidden">
+                    <button onclick="toggleAccordion('faq3')" class="w-full flex justify-between items-center p-4 bg-brand-dark/40 hover:bg-brand-dark/80 text-left text-sm font-semibold text-brand-pink transition-all">
+                        <span>Q. 初めて実店舗（原宿や新宿マルイアネックス等）に行くのが少し緊張します...</span>
+                        <i id="faq3-icon" class="fa-solid fa-chevron-down text-brand-darkpink transition-transform"></i>
+                    </button>
+                    <div id="faq3" class="hidden p-4 bg-brand-dark/20 text-xs md:text-sm text-gray-300 leading-relaxed border-t border-gray-800">
+                        ブランドのショップ店員（スタッフ）さんは全員ロリータが大好きです！怖そうに見えて、実は「初めてロリータに挑戦したい！」と相談されるのを一番喜んでくれます。まずは「試着をしてみたい」「小物を探しに来た」と伝えると、コーディネート案やパニエの使い方を優しく教えてくれますよ。気張らずに、好きなスタイルで遊びに行ってみてくださいね。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- お気に入りブランド表示用モーダル（引き出し式/ポップアップ） -->
+    <div id="fav-modal" class="fixed inset-0 bg-black/70 z-50 flex justify-end transition-opacity duration-300 pointer-events-none opacity-0">
+        <div id="fav-modal-content" class="w-full max-w-md bg-[#1e1b24] h-full p-6 shadow-2xl flex flex-col justify-between border-l border-brand-darkpink/30 transform translate-x-full transition-transform duration-300 overflow-y-auto">
+            <div class="space-y-6">
+                <div class="flex justify-between items-center border-b border-brand-darkpink/20 pb-4">
+                    <h3 class="font-serif text-lg text-brand-pink font-semibold">
+                        <i class="fa-solid fa-heart mr-2 text-brand-darkpink"></i>キープ中リスト
+                    </h3>
+                    <button onclick="closeFavoriteModal()" class="text-gray-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- お気に入りリスト本体 -->
+                <div id="fav-modal-list" class="space-y-4">
+                    <!-- お気に入りがない場合などの表示 -->
+                </div>
+            </div>
+            
+            <div class="pt-6 border-t border-brand-darkpink/20 text-center text-xs text-gray-400">
+                お気に入り情報はブラウザ（LocalStorage）に自動保存されます
+            </div>
+        </div>
+    </div>
+
+    <!-- コピー・保存用のトースト通知 -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-brand-accent text-white px-4 py-3 rounded-xl shadow-lg border border-brand-pink/20 hidden flex items-center gap-2 transform translate-y-4 transition-transform duration-300">
+        <i class="fa-solid fa-circle-check text-brand-pink"></i>
+        <span id="toast-text" class="text-sm">お気に入りに保存しました</span>
+    </div>
+
+    <!-- フッター -->
+    <footer class="bg-brand-dark/90 border-t border-brand-darkpink/20 py-8 text-center text-xs text-gray-500 relative z-10">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-brand-pink/80">LoliNavi © 2026 - 初心者から始めるドーリーコーディネート</p>
+            <p>※ブランドの掲載情報は執筆時の内容であり、最新の在庫状況や価格は各公式サイトにて直接ご確認ください。</p>
+        </div>
+    </footer>
+
+    <!-- アプリケーションの動作制御スクリプト -->
+    <script>
+        // DOM要素の取得
+        const btnNextStep = document.getElementById('btn-next-step');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+
+        // ページ読み込み時の処理
+        window.onload = function() {
+            loadSavedBrands();
+            renderSavedCount();
+            updateStepIndicator(1);
+        }
+
+        // 系統選択のトグル処理
+        function toggleStyle(styleId) {
+            const index = appState.selectedStyles.indexOf(styleId);
+            const card = document.getElementById(`card-${styleId}`);
+            const checkIcon = document.getElementById(`checked-${styleId}`);
+
+            if (index > -1) {
+                appState.selectedStyles.splice(index, 1);
+                card.classList.remove('border-brand-darkpink', 'bg-brand-accent/20');
+                checkIcon.classList.add('opacity-0');
+            } else {
+                appState.selectedStyles.push(styleId);
+                card.classList.add('border-brand-darkpink', 'bg-brand-accent/20');
+                checkIcon.classList.remove('opacity-0');
+            }
+
+            // 次へボタンの活性・非活性
+            if (appState.selectedStyles.length > 0) {
+                btnNextStep.disabled = false;
+                btnNextStep.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnNextStep.disabled = true;
+                btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // ステップ遷移
+        function goToStep(stepNum) {
+            // 全非表示
+            document.getElementById('step-content-1').classList.add('hidden');
+            document.getElementById('step-content-2').classList.add('hidden');
+            document.getElementById('step-content-3').classList.add('hidden');
+
+            // 選択されたステップを表示
+            document.getElementById(`step-content-${stepNum}`).classList.remove('hidden');
+
+            updateStepIndicator(stepNum);
+            
+            // スムーズスクロール
+            window.scrollTo({ top: document.querySelector('main').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        // ステップヘッダーのインジケータ色変更
+        function updateStepIndicator(stepNum) {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById(`step-indicator-${i}`);
+                if (i === stepNum) {
+                    indicator.classList.add('text-brand-pink', 'font-semibold');
+                    indicator.classList.remove('text-gray-500');
+                    const numCircle = indicator.querySelector('span');
+                    numCircle.classList.add('bg-brand-darkpink', 'text-brand-dark');
+                    numCircle.classList.remove('bg-brand-dark/80', 'border-gray-600');
+                } else if (i < stepNum) {
+                    // 通過したステップ
+                    indicator.classList.add('text-brand-darkpink');
+                    indicator.classList.remove('text-gray-500', 'text-brand-pink');
+                    const numCircle = indicator.querySelector('span');
+                    numCircle.classList.add('bg-brand-accent', 'text-white');
+                    numCircle.classList.remove('bg-brand-darkpink', 'text-brand-dark');
+                } else {
+                    // 未到達
+                    indicator.classList.add('text-gray-500');
+                    indicator.classList.remove('text-brand-pink', 'font-semibold', 'text-brand-darkpink');
+                    const numCircle = indicator.querySelector('span');
+                    numCircle.classList.add('bg-brand-dark/80', 'border', 'border-gray-600');
+                    numCircle.classList.remove('bg-brand-darkpink', 'text-brand-dark', 'bg-brand-accent', 'text-white');
+                }
+            }
+        }
+
+        // 地域フィルター設定
+        function setRegion(region) {
+            appState.selectedRegion = region;
+        }
+
+        // 予算フィルター設定
+        function setPrice(price) {
+            appState.selectedPrice = price;
+        }
+
+        // 診断マッチング処理
+        function calculateMatching() {
+            goToStep(3);
+            renderResults();
+        }
+
+        // お気に入り数の描画
+        function renderSavedCount() {
+            document.getElementById('fav-count').innerText = appState.savedBrands.length;
+        }
+
+        // 診断結果一覧のレンダリング
+        function renderResults() {
+            const container = document.getElementById('brands-results-container');
+            container.innerHTML = '';
+
+            // フィルターロジック
+            let filtered = BRANDS_DATA.filter(brand => {
+                // 1. スタイルの合致 (選択された系統のどれか1つでも一致すればOK)
+                const styleMatch = brand.styles.some(style => appState.selectedStyles.includes(style));
+                if (!styleMatch) return false;
+
+                // 2. 地域の合致 (通販のみ/こだわらない以外)
+                if (appState.selectedRegion && appState.selectedRegion !== 'online') {
+                    if (!brand.regions.includes(appState.selectedRegion)) return false;
+                }
+
+                // 3. 予算の合致
+                if (appState.selectedPrice && appState.selectedPrice !== 'any') {
+                    if (brand.priceRange !== appState.selectedPrice) return false;
+                }
+
+                return true;
+            });
+
+            // 該当が0件の場合はおすすめ度をやや広げて全体から提案
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 rounded-xl border border-dashed border-brand-darkpink/30 bg-brand-dark/50">
+                        <i class="fa-solid fa-heart-crack text-4xl text-brand-darkpink mb-4"></i>
+                        <h4 class="font-serif text-brand-pink text-lg font-semibold">条件にぴったり合うブランドが現在見つかりませんでした...</h4>
+                        <p class="text-xs text-gray-400 mt-2 max-w-md mx-auto">
+                            少し条件（地域を「通販のみ」にする、予算枠を広げるなど）を緩めると、多くの可愛いロリータ服との出会いがあります！
+                        </p>
+                        <button onclick="goToStep(2)" class="mt-4 bg-brand-darkpink text-brand-dark text-xs px-6 py-2 rounded-full font-bold">
+                            条件を調整する
+                        </button>
+                    </div>
+                `;
+                document.getElementById('matching-status').innerText = '条件を少し変更して再トライしてみましょう。';
+                return;
+            }
+
+            document.getElementById('matching-status').innerText = `あなたの好みにマッチした ${filtered.length} つのブランドを見つけました。`;
+
+            // カードの生成
+            filtered.forEach(brand => {
+                const isFavorite = appState.savedBrands.includes(brand.id);
+                const favIconClass = isFavorite ? 'fa-solid text-brand-pink' : 'fa-regular';
+
+                // 各系統のタグを生成
+                const styleTags = brand.styles.map(s => {
+                    let text = '', color = '';
+                    if (s === 'sweet') { text = '甘ロリ', color = 'bg-pink-900/40 text-pink-300 border-pink-700/50'; }
+                    if (s === 'classical') { text = 'クラロリ', color = 'bg-amber-900/40 text-amber-300 border-amber-700/50'; }
+                    if (s === 'gothic') { text = 'ゴスロリ', color = 'bg-purple-900/40 text-purple-300 border-purple-700/50'; }
+                    if (s === 'punk_jirai') { text = '地雷・パンク', color = 'bg-red-900/40 text-red-300 border-red-700/50'; }
+                    if (s === 'wa_qi') { text = '華・和ロリ', color = 'bg-rose-900/40 text-rose-300 border-rose-700/50'; }
+                    return `<span class="text-[10px] md:text-xs border px-2 py-0.5 rounded-full ${color}">${text}</span>`;
+                }).join(' ');
+
+                // 予算アイコン
+                let budgetLabel = '';
+                if (brand.priceRange === 'low') budgetLabel = '<span class="text-emerald-400 border border-emerald-400/30 px-2 py-0.5 rounded text-xs">低予算向け</span>';
+                if (brand.priceRange === 'mid') budgetLabel = '<span class="text-yellow-400 border border-yellow-400/30 px-2 py-0.5 rounded text-xs">平均予算</span>';
+                if (brand.priceRange === 'high') budgetLabel = '<span class="text-rose-400 border border-rose-400/30 px-2 py-0.5 rounded text-xs">ハイエンド・王道</span>';
+
+                const cardHTML = `
+                    <div class="bg-brand-dark border border-brand-darkpink/20 rounded-xl overflow-hidden hover:border-brand-darkpink/60 transition-all duration-300 flex flex-col md:flex-row shadow-lg">
+                        <!-- グラデーションとミニロゴ -->
+                        <div class="md:w-1/4 bg-gradient-to-br ${brand.imageColor} p-6 flex flex-col justify-between items-center text-center text-white relative">
+                            <div class="my-auto space-y-2">
+                                <i class="fa-solid fa-gem text-3xl opacity-80"></i>
+                                <h4 class="font-serif text-base font-bold leading-tight break-words">${brand.name}</h4>
+                                <p class="text-[10px] opacity-90">${brand.jpName}</p>
+                            </div>
+                            <button onclick="toggleFavorite('${brand.id}', event)" class="absolute top-3 right-3 text-lg bg-black/40 hover:bg-black/80 w-8 h-8 rounded-full flex items-center justify-center transition-all">
+                                <i class="${favIconClass} fa-heart text-brand-darkpink"></i>
+                            </button>
+                        </div>
+
+                        <!-- ブランド詳細 -->
+                        <div class="flex-1 p-6 space-y-4">
+                            <div class="flex flex-wrap items-center gap-2 justify-between">
+                                <div class="flex flex-wrap gap-2">
+                                    ${styleTags}
+                                </div>
+                                <div>
+                                    ${budgetLabel}
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5 class="text-xs text-brand-darkpink font-bold">CONCEPT</h5>
+                                <p class="text-sm font-semibold text-brand-pink mt-0.5">「${brand.tagline}」</p>
+                                <p class="text-xs md:text-sm text-gray-300 mt-1 leading-relaxed">${brand.description}</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-brand-darkpink/10 text-xs text-gray-400">
+                                <div>
+                                    <span class="text-brand-pink font-semibold"><i class="fa-solid fa-coins mr-1"></i> フルセット平均予算:</span>
+                                    <p class="text-gray-300 font-sans mt-0.5">${brand.averagePrice}</p>
+                                </div>
+                                <div>
+                                    <span class="text-brand-pink font-semibold"><i class="fa-solid fa-map-pin mr-1"></i> 店舗・通販エリア:</span>
+                                    <p class="text-gray-300 mt-0.5 leading-relaxed">${brand.stores}</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-brand-accent/10 border border-brand-accent/20 rounded-lg p-3 text-xs leading-relaxed text-gray-300">
+                                <span class="text-brand-darkpink font-bold block mb-1">💡 初心者向けお買い物アドバイス:</span>
+                                ${brand.entryTip}
+                            </div>
+
+                            <div class="flex justify-end pt-2">
+                                <a href="${brand.shopUrl}" target="_blank" rel="noopener noreferrer" class="bg-brand-dark border border-brand-darkpink/50 hover:bg-brand-darkpink hover:text-brand-dark text-brand-pink text-xs font-semibold px-5 py-2 rounded-full transition-all flex items-center gap-1.5 shadow-md">
+                                    <span>ブランド公式サイトへ</span>
+                                    <i class="fa-solid fa-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // お気に入りモーダルを開く
+        function openFavoriteModal() {
+            const modal = document.getElementById('fav-modal');
+            const content = document.getElementById('fav-modal-content');
+            
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            content.classList.remove('translate-x-full');
+            
+            renderFavoriteModal();
+        }
+
+        // お気に入りモーダルを閉じる
+        function closeFavoriteModal() {
+            const modal = document.getElementById('fav-modal');
+            const content = document.getElementById('fav-modal-content');
+            
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            content.classList.add('translate-x-full');
+        }
+
+        // お気に入りリストの表示
+        function renderFavoriteModal() {
+            const listContainer = document.getElementById('fav-modal-list');
+            listContainer.innerHTML = '';
+
+            if (appState.savedBrands.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fa-regular fa-heart text-3xl mb-3"></i>
+                        <p class="text-xs">まだキープ中のブランドはありません。</p>
+                        <p class="text-[10px] mt-1">診断してハートを押すとここに保存されます。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            appState.savedBrands.forEach(brandId => {
+                const brand = BRANDS_DATA.find(b => b.id === brandId);
+                if (!brand) return;
+
+                const itemHTML = `
+                    <div class="bg-brand-dark/60 border border-brand-darkpink/20 rounded-xl p-4 flex justify-between items-center transition-all hover:border-brand-darkpink/50">
+                        <div class="space-y-1">
+                            <h4 class="font-serif text-sm font-bold text-brand-pink">${brand.name}</h4>
+                            <p class="text-[10px] text-gray-400">予算目安: ${brand.averagePrice}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="${brand.shopUrl}" target="_blank" rel="noopener noreferrer" class="text-xs bg-brand-accent/20 hover:bg-brand-darkpink hover:text-brand-dark text-brand-pink px-3 py-1.5 rounded-full transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-shop"></i>
+                            </a>
+                            <button onclick="toggleFavorite('${brand.id}')" class="text-brand-darkpink hover:text-red-500 p-2">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', itemHTML);
+            });
+        }
+
+        // アコーディオンのトグル
+        function toggleAccordion(faqId) {
+            const faq = document.getElementById(faqId);
+            const icon = document.getElementById(`${faqId}-icon`);
+            if (faq.classList.contains('hidden')) {
+                faq.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                faq.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // アプリケーション全体のリセット
+        function resetApp() {
+            appState.selectedStyles = [];
+            // 各カードの選択クラスを外す
+            const styles = ['sweet', 'classical', 'gothic', 'punk_jirai', 'wa_qi'];
+            styles.forEach(s => {
+                const card = document.getElementById(`card-${s}`);
+                const checkIcon = document.getElementById(`checked-${s}`);
+                card.classList.remove('border-brand-darkpink', 'bg-brand-accent/20');
+                checkIcon.classList.add('opacity-0');
+            });
+            // フィルタのデフォルトチェック
+            document.querySelector('input[name="region"][value="online"]').checked = true;
+            document.querySelector('input[name="price"][value="any"]').checked = true;
+            appState.selectedRegion = 'online';
+            appState.selectedPrice = 'any';
+
+            btnNextStep.disabled = true;
+            btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+
+            goToStep(1);
+        }
+
+        // トースト通知の表示
+        function showToast(text) {
+            toastText.innerText = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
